@@ -1,10 +1,18 @@
 # build output
 /anastasis
 
-# AI tooling stays out of the repo
+/dist/
+
+# AI tooling: never commit
 .claude/
 CLAUDE.md
+CLAUDE.local.md
+AGENTS.md
+.mcp.json
 .serena/
-docs/superpowers/
 .superpowers/
-/dist/
+docs/superpowers/
+graphify-out/
+.caveman*
+.headroom/
+.worktrees/

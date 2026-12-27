@@ -12,7 +12,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/rationislabs/anastasis/internal/model"
+	"github.com/rationislabs/orbis/internal/model"
 )
 
 // at is a value in the project tree with its key path, so every error says
@@ -92,7 +92,7 @@ func (a at) only(allowed ...string) error {
 	}
 	for _, k := range slices.Sorted(maps.Keys(m)) {
 		if !slices.Contains(allowed, k) {
-			return a.key(k).errorf("is not supported by anastasis")
+			return a.key(k).errorf("is not supported by orbis")
 		}
 	}
 	return nil

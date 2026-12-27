@@ -1,4 +1,4 @@
-// Command anastasis runs Compose projects on rootless Podman with replicas,
+// Command orbis runs Compose projects on rootless Podman with replicas,
 // self-healing, load balancing and rolling updates.
 package main
 
@@ -19,19 +19,19 @@ import (
 	"time"
 	"unicode"
 
-	"github.com/rationislabs/anastasis/internal/api"
-	"github.com/rationislabs/anastasis/internal/lb"
-	"github.com/rationislabs/anastasis/internal/reconcile"
-	"github.com/rationislabs/anastasis/internal/runtime"
-	"github.com/rationislabs/anastasis/internal/state"
+	"github.com/rationislabs/orbis/internal/api"
+	"github.com/rationislabs/orbis/internal/lb"
+	"github.com/rationislabs/orbis/internal/reconcile"
+	"github.com/rationislabs/orbis/internal/runtime"
+	"github.com/rationislabs/orbis/internal/state"
 )
 
 var version = "dev" // set with -ldflags "-X main.version=..."
 
-const usageText = `usage: anastasis [-socket path] <command>
+const usageText = `usage: orbis [-socket path] <command>
 
 commands:
-  serve [-state path] [-runtime path]   run anastasis (the reconcile loop and the API socket)
+  serve [-state path] [-runtime path]   run orbis (the reconcile loop and the API socket)
   up [-f compose.json] [-d]             register or update a project and wait until it converges
   down <project> [--volumes]            remove a project's containers and network
   scale <project> <service>=<n> ...     set replica counts until the next up
@@ -49,16 +49,16 @@ func exitCode(err error) int {
 		return 0 // the usage was asked for and printed
 	}
 	if err != nil {
-		fmt.Fprintln(os.Stderr, "anastasis:", err)
+		fmt.Fprintln(os.Stderr, "orbis:", err)
 		return 1
 	}
 	return 0
 }
 
 func run(args []string) error {
-	global := flag.NewFlagSet("anastasis", flag.ContinueOnError)
+	global := flag.NewFlagSet("orbis", flag.ContinueOnError)
 	global.Usage = func() { fmt.Fprint(os.Stderr, usageText) }
-	socket := global.String("socket", filepath.Join(runtimeDir(), "anastasis.sock"), "controller API socket")
+	socket := global.String("socket", filepath.Join(runtimeDir(), "orbis.sock"), "controller API socket")
 	if err := global.Parse(args); err != nil {
 		return err
 	}
@@ -83,12 +83,12 @@ func run(args []string) error {
 			}
 		}
 		if project == "" {
-			return errors.New("usage: anastasis down <project> [--volumes]")
+			return errors.New("usage: orbis down <project> [--volumes]")
 		}
 		return cl.Down(project, volumes)
 	case "scale":
 		if len(args) < 2 {
-			return errors.New("usage: anastasis scale <project> <service>=<n> [<service>=<n>]")
+			return errors.New("usage: orbis scale <project> <service>=<n> [<service>=<n>]")
 		}
 		scale, err := parseScale(args[1:])
 		if err != nil {
@@ -108,7 +108,7 @@ func run(args []string) error {
 		return nil
 	case "rollout":
 		if len(args) != 3 || args[0] != "restart" {
-			return errors.New("usage: anastasis rollout restart <project> <service>")
+			return errors.New("usage: orbis rollout restart <project> <service>")
 		}
 		return cl.RolloutRestart(args[1], args[2])
 	case "version":
@@ -145,7 +145,7 @@ func serve(socket string, args []string) error {
 	defer balancer.Shutdown()
 	ctrl := reconcile.New(store, rt, balancer)
 	go ctrl.Run(ctx)
-	slog.Info("anastasis serving", "version", version, "socket", socket, "state", *statePath, "runtime", *runtimeSock)
+	slog.Info("orbis serving", "version", version, "socket", socket, "state", *statePath, "runtime", *runtimeSock)
 	// Containers keep running after serve exits; the next serve adopts them.
 	return api.Serve(ctx, sock, ctrl)
 }
@@ -319,8 +319,8 @@ func runtimeDir() string {
 
 func defaultStatePath() string {
 	if d := os.Getenv("XDG_DATA_HOME"); d != "" {
-		return filepath.Join(d, "anastasis", "state.json")
+		return filepath.Join(d, "orbis", "state.json")
 	}
 	home, _ := os.UserHomeDir()
-	return filepath.Join(home, ".local", "share", "anastasis", "state.json")
+	return filepath.Join(home, ".local", "share", "orbis", "state.json")
 }

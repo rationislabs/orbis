@@ -80,7 +80,7 @@ func TestSticky(t *testing.T) {
 	s.SetBackends([]Backend{backend(t, "a", nil, 0), backend(t, "b", nil, 0)})
 	first := serve(s, "GET", "", nil)
 	cookies := first.Result().Cookies()
-	if len(cookies) != 1 || cookies[0].Name != "anastasis_web" {
+	if len(cookies) != 1 || cookies[0].Name != "orbis_web" {
 		t.Fatalf("cookies = %v", cookies)
 	}
 	pinned := strings.Split(first.Body.String(), ":")[0]
@@ -89,7 +89,7 @@ func TestSticky(t *testing.T) {
 			t.Fatalf("sticky request went to %s, want %s", got, pinned)
 		}
 	}
-	gone := serve(s, "GET", "", &http.Cookie{Name: "anastasis_web", Value: "gone"})
+	gone := serve(s, "GET", "", &http.Cookie{Name: "orbis_web", Value: "gone"})
 	if gone.Code != 200 || len(gone.Result().Cookies()) != 1 {
 		t.Fatalf("unknown cookie: code %d, cookies %v", gone.Code, gone.Result().Cookies())
 	}

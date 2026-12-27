@@ -4,7 +4,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/rationislabs/anastasis/internal/model"
+	"github.com/rationislabs/orbis/internal/model"
 )
 
 var now = time.Date(2026, 10, 9, 12, 0, 0, 0, time.UTC)

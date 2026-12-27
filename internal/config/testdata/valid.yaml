@@ -8,7 +8,7 @@ services:
     deploy:
       replicas: 3
       update_config: { parallelism: 1, order: start-first, delay: 5s }
-    x-anastasis:
+    x-orbis:
       expose: 8000:8080
       sticky: true
   worker:

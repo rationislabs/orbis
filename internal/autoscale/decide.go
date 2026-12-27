@@ -8,7 +8,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/rationislabs/anastasis/internal/model"
+	"github.com/rationislabs/orbis/internal/model"
 )
 
 // Windows are the autoscaler's timing constants. Only tests change them.
@@ -52,7 +52,7 @@ type Decision struct {
 	Desired  int
 	History  []Rec
 	LastDown time.Time
-	Reason   string // for anastasis status, e.g. "inflight 14.0/10, cpu 55/70"
+	Reason   string // for orbis status, e.g. "inflight 14.0/10, cpu 55/70"
 	Warning  string
 }
 

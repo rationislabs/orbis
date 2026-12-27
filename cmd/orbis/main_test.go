@@ -7,7 +7,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/rationislabs/anastasis/internal/reconcile"
+	"github.com/rationislabs/orbis/internal/reconcile"
 )
 
 func TestParseScale(t *testing.T) {

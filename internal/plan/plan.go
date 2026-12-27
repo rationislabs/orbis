@@ -7,7 +7,7 @@ import (
 	"sort"
 	"time"
 
-	"github.com/rationislabs/anastasis/internal/model"
+	"github.com/rationislabs/orbis/internal/model"
 )
 
 const (
@@ -39,7 +39,7 @@ type Input struct {
 	Backoff   Backoff
 	Rollout   Rollout
 	SeenReady map[string]bool // replica IDs that were ever ready
-	Since     time.Time       // when anastasis started watching; see Plan
+	Since     time.Time       // when orbis started watching; see Plan
 }
 
 // Kind is what an Action does.

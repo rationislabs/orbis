@@ -1,4 +1,4 @@
-// Package state persists the projects anastasis manages in one JSON file.
+// Package state persists the projects orbis manages in one JSON file.
 // What is running is never stored here; it is always read from the runtime.
 package state
 
@@ -17,15 +17,15 @@ import (
 	"sync"
 	"syscall"
 
-	"github.com/rationislabs/anastasis/internal/model"
+	"github.com/rationislabs/orbis/internal/model"
 )
 
-// ProjectState is everything anastasis remembers about one project.
+// ProjectState is everything orbis remembers about one project.
 type ProjectState struct {
 	Source   string            `json:"source"` // absolute path of the Compose file
 	Current  model.Project     `json:"current"`
 	Previous *model.Project    `json:"previous,omitempty"` // for failure_action: rollback
-	Scale    map[string]int    `json:"scale,omitempty"`    // anastasis scale overrides
+	Scale    map[string]int    `json:"scale,omitempty"`    // orbis scale overrides
 	Salt     map[string]string `json:"salt,omitempty"`     // set by rollout restart
 }
 
@@ -38,7 +38,7 @@ type Store struct {
 }
 
 // Open loads path, creating its directory if needed, and locks it so only
-// one anastasis serve uses it.
+// one orbis serve uses it.
 func Open(path string) (*Store, error) {
 	if err := os.MkdirAll(filepath.Dir(path), 0o700); err != nil {
 		return nil, err
@@ -49,7 +49,7 @@ func Open(path string) (*Store, error) {
 	}
 	if err := syscall.Flock(int(lock.Fd()), syscall.LOCK_EX|syscall.LOCK_NB); err != nil {
 		lock.Close()
-		return nil, fmt.Errorf("%s is locked; is another anastasis serve running? (%w)", path, err)
+		return nil, fmt.Errorf("%s is locked; is another orbis serve running? (%w)", path, err)
 	}
 	s := &Store{path: path, lock: lock, projects: map[string]*ProjectState{}}
 	b, err := os.ReadFile(path)
@@ -164,7 +164,7 @@ func (s *Store) Scale(project string, scale map[string]int) error {
 				return fmt.Errorf("replicas for %q must be >= 0", name)
 			}
 			if n > 1 && len(svc.Config.Ports) > 0 {
-				return fmt.Errorf("service %q uses ports: and cannot run more than one replica; use x-anastasis.expose", name)
+				return fmt.Errorf("service %q uses ports: and cannot run more than one replica; use x-orbis.expose", name)
 			}
 			if ps.Scale == nil {
 				ps.Scale = map[string]int{}

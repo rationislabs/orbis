@@ -13,9 +13,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/rationislabs/anastasis/internal/lb"
-	"github.com/rationislabs/anastasis/internal/model"
-	"github.com/rationislabs/anastasis/internal/runtime"
+	"github.com/rationislabs/orbis/internal/lb"
+	"github.com/rationislabs/orbis/internal/model"
+	"github.com/rationislabs/orbis/internal/runtime"
 )
 
 func TestCPUPercent(t *testing.T) {

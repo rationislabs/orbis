@@ -75,18 +75,18 @@ var ctx = context.Background()
 
 func TestListContainers(t *testing.T) {
 	c, reqs := fake(t, 200, `[{"Id":"a","Names":["/x"]},{"Id":"b"}]`)
-	ids, err := c.ListContainers(ctx, "anastasis.project")
+	ids, err := c.ListContainers(ctx, "orbis.project")
 	if err != nil || !reflect.DeepEqual(ids, []string{"a", "b"}) {
 		t.Fatalf("ids = %v, %v", ids, err)
 	}
-	if got := <-reqs; got.method != "GET" || got.path != "/v1.41/containers/json" || got.query["all"] != "true" || got.query["filters"] != `{"label":["anastasis.project"]}` {
+	if got := <-reqs; got.method != "GET" || got.path != "/v1.41/containers/json" || got.query["all"] != "true" || got.query["filters"] != `{"label":["orbis.project"]}` {
 		t.Fatalf("request = %+v", got)
 	}
 }
 
 // inspectAnswer has the shape of a Podman 4.9 inspect answer, trimmed to
-// the fields anastasis reads.
-const inspectAnswer = `{"Id":"abc","Name":"/web-1","Config":{"Labels":{"anastasis.project":"p"},
+// the fields orbis reads.
+const inspectAnswer = `{"Id":"abc","Name":"/web-1","Config":{"Labels":{"orbis.project":"p"},
 "Healthcheck":{"Test":["CMD-SHELL","true"],"Interval":2000000000,"Timeout":30000000000,"Retries":3}},
 "State":{"Status":"running","StartedAt":"2026-10-14T10:00:00.5Z","FinishedAt":"0001-01-01T00:00:00Z",
 "Health":{"Status":"healthy","FailingStreak":0,"Log":[{"Start":"2026-10-14T10:00:02.17Z","End":"2026-10-14T10:00:02.26Z","ExitCode":0,"Output":""}]}},
@@ -101,7 +101,7 @@ func TestInspectContainer(t *testing.T) {
 	if got := <-reqs; got.path != "/v1.41/containers/abc/json" {
 		t.Fatalf("path = %s", got.path)
 	}
-	if in.ID != "abc" || in.Name != "/web-1" || in.Config.Labels["anastasis.project"] != "p" ||
+	if in.ID != "abc" || in.Name != "/web-1" || in.Config.Labels["orbis.project"] != "p" ||
 		in.State.Status != "running" || in.State.Health == nil || in.State.Health.Status != "healthy" ||
 		in.NetworkSettings.Ports["80/tcp"][0] != (PortBinding{HostIP: "127.0.0.1", HostPort: "32768"}) ||
 		in.Config.Healthcheck == nil || in.Config.Healthcheck.Interval != 2*time.Second || in.Config.Healthcheck.Retries != 3 ||
@@ -136,10 +136,10 @@ func TestCreateContainer(t *testing.T) {
 		Image: "nginx", Env: []string{"A=1"}, Labels: map[string]string{"k": "v"},
 		Healthcheck:  &Healthcheck{Test: []string{"NONE"}},
 		ExposedPorts: map[string]struct{}{"80/tcp": {}},
-		HostConfig: HostConfig{NetworkMode: "anastasis-p", NanoCPUs: 5e8,
+		HostConfig: HostConfig{NetworkMode: "orbis-p", NanoCPUs: 5e8,
 			Mounts:       []Mount{{Type: "volume", Source: "p_data", Target: "/data"}},
 			PortBindings: map[string][]PortBinding{"80/tcp": {{HostIP: "127.0.0.1"}}}},
-		NetworkingConfig: NetworkingConfig{EndpointsConfig: map[string]EndpointSettings{"anastasis-p": {Aliases: []string{"web"}}}},
+		NetworkingConfig: NetworkingConfig{EndpointsConfig: map[string]EndpointSettings{"orbis-p": {Aliases: []string{"web"}}}},
 	}
 	id, err := c.CreateContainer(ctx, "p-web-1", spec)
 	if err != nil || id != "new1" {
@@ -152,7 +152,7 @@ func TestCreateContainer(t *testing.T) {
 	var body map[string]any
 	json.Unmarshal(got.body, &body)
 	host := body["HostConfig"].(map[string]any)
-	if body["Image"] != "nginx" || host["NetworkMode"] != "anastasis-p" || host["NanoCpus"] != 5e8 ||
+	if body["Image"] != "nginx" || host["NetworkMode"] != "orbis-p" || host["NanoCpus"] != 5e8 ||
 		host["PortBindings"].(map[string]any)["80/tcp"].([]any)[0].(map[string]any)["HostIp"] != "127.0.0.1" {
 		t.Fatalf("body = %s", got.body)
 	}
@@ -300,10 +300,10 @@ func TestNetworks(t *testing.T) {
 		t.Fatalf("%+v", got)
 	}
 	c, reqs = fake(t, 201, `{"Id":"n1"}`)
-	if err := c.CreateNetwork(ctx, "n", map[string]string{"anastasis.project": "p"}); err != nil {
+	if err := c.CreateNetwork(ctx, "n", map[string]string{"orbis.project": "p"}); err != nil {
 		t.Fatal(err)
 	}
-	if got := <-reqs; got.path != "/v1.41/networks/create" || string(got.body) != `{"Name":"n","Labels":{"anastasis.project":"p"}}` {
+	if got := <-reqs; got.path != "/v1.41/networks/create" || string(got.body) != `{"Name":"n","Labels":{"orbis.project":"p"}}` {
 		t.Fatalf("%+v %s", got, got.body)
 	}
 	c, reqs = fake(t, 204, "")
@@ -326,7 +326,7 @@ func TestRemoveVolume(t *testing.T) {
 }
 
 func TestEvents(t *testing.T) {
-	c, reqs := fake(t, 200, `{"Type":"container","Action":"die","Actor":{"ID":"a","Attributes":{"anastasis.project":"p"}}}`+"\n"+
+	c, reqs := fake(t, 200, `{"Type":"container","Action":"die","Actor":{"ID":"a","Attributes":{"orbis.project":"p"}}}`+"\n"+
 		`{"Type":"container","Action":"start","Actor":{"ID":"b"}}`+"\n")
 	msgs, errs := c.Events(ctx, map[string][]string{"type": {"container"}})
 	for _, want := range []string{"die", "start"} {

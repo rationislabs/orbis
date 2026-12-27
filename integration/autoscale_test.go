@@ -13,8 +13,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/rationislabs/anastasis/internal/autoscale"
-	"github.com/rationislabs/anastasis/internal/reconcile"
+	"github.com/rationislabs/orbis/internal/autoscale"
+	"github.com/rationislabs/orbis/internal/reconcile"
 )
 
 var fast = autoscale.Windows{Check: 2 * time.Second, Average: 6 * time.Second, Down: 10 * time.Second, Step: 2 * time.Second}
@@ -57,23 +57,23 @@ func waitService(t *testing.T, h *harness, project, name, what string, timeout t
 	t.Fatalf("timed out waiting for %s; last status %+v", what, service(h, project, name))
 }
 
-const inflightCompose = `name: anastasisauto
+const inflightCompose = `name: orbisauto
 services:
   web:
     image: docker.io/traefik/whoami:v1.10.1
     deploy: {replicas: 1}
-    x-anastasis:
+    x-orbis:
       expose: "18082:80"
       autoscale: {min: 1, max: 4, inflight: 2}
 `
 
 func TestAutoscaleInflight(t *testing.T) {
 	h := autoHarness(t)
-	t.Cleanup(func() { h.ctrl.Down(context.Background(), "anastasisauto", true); h.stop() })
+	t.Cleanup(func() { h.ctrl.Down(context.Background(), "orbisauto", true); h.stop() })
 	upFile(t, h, inflightCompose)
-	waitService(t, h, "anastasisauto", "web", "1 ready replica", 2*time.Minute, func(s reconcile.ServiceStatus) bool { return s.Ready == 1 })
+	waitService(t, h, "orbisauto", "web", "1 ready replica", 2*time.Minute, func(s reconcile.ServiceStatus) bool { return s.Ready == 1 })
 
-	if err := h.ctrl.Scale(context.Background(), "anastasisauto", map[string]int{"web": 3}); err == nil || !strings.Contains(err.Error(), "autoscaled") {
+	if err := h.ctrl.Scale(context.Background(), "orbisauto", map[string]int{"web": 3}); err == nil || !strings.Contains(err.Error(), "autoscaled") {
 		t.Fatalf("scale on autoscaled service = %v", err)
 	}
 
@@ -95,13 +95,13 @@ func TestAutoscaleInflight(t *testing.T) {
 			}
 		}()
 	}
-	waitService(t, h, "anastasisauto", "web", "scale up to 4", 2*time.Minute, func(s reconcile.ServiceStatus) bool { return s.Desired == 4 && s.Ready == 4 })
+	waitService(t, h, "orbisauto", "web", "scale up to 4", 2*time.Minute, func(s reconcile.ServiceStatus) bool { return s.Desired == 4 && s.Ready == 4 })
 	close(stop)
 	wg.Wait()
-	waitService(t, h, "anastasisauto", "web", "scale back down to 1", 2*time.Minute, func(s reconcile.ServiceStatus) bool { return s.Desired == 1 && s.Ready == 1 })
+	waitService(t, h, "orbisauto", "web", "scale back down to 1", 2*time.Minute, func(s reconcile.ServiceStatus) bool { return s.Desired == 1 && s.Ready == 1 })
 }
 
-const cpuCompose = `name: anastasiscpu
+const cpuCompose = `name: orbiscpu
 services:
   burn:
     image: docker.io/library/busybox:1.36
@@ -109,19 +109,19 @@ services:
     deploy:
       replicas: 1
       resources: {limits: {cpus: "0.5"}}
-    x-anastasis:
+    x-orbis:
       autoscale: {min: 1, max: 3, cpu: 50}
 `
 
 func TestAutoscaleCPU(t *testing.T) {
 	h := autoHarness(t)
-	t.Cleanup(func() { h.ctrl.Down(context.Background(), "anastasiscpu", true); h.stop() })
+	t.Cleanup(func() { h.ctrl.Down(context.Background(), "orbiscpu", true); h.stop() })
 	upFile(t, h, cpuCompose)
-	waitService(t, h, "anastasiscpu", "burn", "scale up to 3 on cpu", 2*time.Minute, func(s reconcile.ServiceStatus) bool {
+	waitService(t, h, "orbiscpu", "burn", "scale up to 3 on cpu", 2*time.Minute, func(s reconcile.ServiceStatus) bool {
 		return s.Desired == 3 && s.Ready == 3
 	})
-	if s := service(h, "anastasiscpu", "burn"); !strings.Contains(s.Auto, "cpu") {
+	if s := service(h, "orbiscpu", "burn"); !strings.Contains(s.Auto, "cpu") {
 		t.Fatalf("status auto = %q, want the cpu signal in it", s.Auto)
 	}
-	fmt.Println("cpu autoscale:", service(h, "anastasiscpu", "burn").Auto)
+	fmt.Println("cpu autoscale:", service(h, "orbiscpu", "burn").Auto)
 }

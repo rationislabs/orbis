@@ -15,8 +15,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/rationislabs/anastasis/internal/model"
-	"github.com/rationislabs/anastasis/internal/podman"
+	"github.com/rationislabs/orbis/internal/model"
+	"github.com/rationislabs/orbis/internal/podman"
 )
 
 // Every API call gets a deadline, so a hung Podman or a stalled registry
@@ -26,11 +26,11 @@ const (
 	pullTimeout = 10 * time.Minute
 )
 
-// Labels anastasis puts on every container it creates.
+// Labels orbis puts on every container it creates.
 const (
-	LabelProject = "anastasis.project"
-	LabelService = "anastasis.service"
-	LabelHash    = "anastasis.hash"
+	LabelProject = "orbis.project"
+	LabelService = "orbis.service"
+	LabelHash    = "orbis.hash"
 )
 
 // Runtime is a client for one Podman or Docker API socket.
@@ -45,9 +45,9 @@ func New(socket string) (*Runtime, error) {
 }
 
 // NetworkName is the network every replica of a project joins.
-func NetworkName(project string) string { return "anastasis-" + project }
+func NetworkName(project string) string { return "orbis-" + project }
 
-// List returns every anastasis container, keyed by project.
+// List returns every orbis container, keyed by project.
 func (r *Runtime) List(ctx context.Context) (map[string][]model.Replica, error) {
 	ctx, cancel := context.WithTimeout(ctx, apiTimeout)
 	defer cancel()
@@ -229,16 +229,16 @@ func (r *Runtime) Stats(ctx context.Context, id string) (time.Duration, time.Tim
 }
 
 // eventFilters asks for container events only. Podman 4.9 matches no event
-// at all on a label filter without a value, so callers keep anastasis's own
+// at all on a label filter without a value, so callers keep orbis's own
 // events with Ours.
 var eventFilters = map[string][]string{"type": {"container"}}
 
-// Events streams container events; Ours tells anastasis's apart.
+// Events streams container events; Ours tells orbis's apart.
 func (r *Runtime) Events(ctx context.Context) (<-chan podman.Event, <-chan error) {
 	return r.c.Events(ctx, eventFilters)
 }
 
-// Ours reports whether e is about an anastasis container.
+// Ours reports whether e is about an orbis container.
 func Ours(e podman.Event) bool {
 	_, ok := e.Actor.Attributes[LabelProject]
 	return ok

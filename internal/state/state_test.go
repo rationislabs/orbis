@@ -10,8 +10,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/rationislabs/anastasis/internal/config"
-	"github.com/rationislabs/anastasis/internal/model"
+	"github.com/rationislabs/orbis/internal/config"
+	"github.com/rationislabs/orbis/internal/model"
 )
 
 func project(image string) model.Project {
@@ -22,7 +22,7 @@ func project(image string) model.Project {
 
 func open(t *testing.T) (*Store, string) {
 	t.Helper()
-	path := filepath.Join(t.TempDir(), "anastasis", "state.json")
+	path := filepath.Join(t.TempDir(), "orbis", "state.json")
 	s, err := Open(path)
 	if err != nil {
 		t.Fatal(err)
@@ -60,7 +60,7 @@ func TestRoundTripKeepsHash(t *testing.T) {
 
 func TestSecondOpenFails(t *testing.T) {
 	_, path := open(t)
-	if _, err := Open(path); err == nil || !strings.Contains(err.Error(), "another anastasis serve") {
+	if _, err := Open(path); err == nil || !strings.Contains(err.Error(), "another orbis serve") {
 		t.Fatalf("err = %v", err)
 	}
 }

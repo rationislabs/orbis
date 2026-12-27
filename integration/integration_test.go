@@ -1,7 +1,7 @@
 //go:build integration
 
-// Integration tests run anastasis against a real Podman or Docker API.
-// Locally: ANASTASIS_TEST_RUNTIME=/var/run/docker.sock ANASTASIS_TEST_CLI=docker go test -tags integration -count=1 -timeout 15m ./integration/
+// Integration tests run orbis against a real Podman or Docker API.
+// Locally: ORBIS_TEST_RUNTIME=/var/run/docker.sock ORBIS_TEST_CLI=docker go test -tags integration -count=1 -timeout 15m ./integration/
 package integration
 
 import (
@@ -19,15 +19,15 @@ import (
 	"testing"
 	"time"
 
-	"github.com/rationislabs/anastasis/internal/lb"
-	"github.com/rationislabs/anastasis/internal/reconcile"
-	"github.com/rationislabs/anastasis/internal/runtime"
-	"github.com/rationislabs/anastasis/internal/state"
+	"github.com/rationislabs/orbis/internal/lb"
+	"github.com/rationislabs/orbis/internal/reconcile"
+	"github.com/rationislabs/orbis/internal/runtime"
+	"github.com/rationislabs/orbis/internal/state"
 )
 
 const (
-	project     = "anastasisit"
-	composeTmpl = `name: anastasisit
+	project     = "orbisit"
+	composeTmpl = `name: orbisit
 services:
   web:
     image: docker.io/library/nginx:1.27-alpine
@@ -41,7 +41,7 @@ services:
     deploy:
       replicas: 3
       update_config: { parallelism: 1, order: start-first, monitor: 60s }
-    x-anastasis:
+    x-orbis:
       expose: "18080:80"
 `
 	healthy = `["CMD", "wget", "-qO-", "http://127.0.0.1/"]`
@@ -49,14 +49,14 @@ services:
 )
 
 func runtimeSocket() string {
-	if s := os.Getenv("ANASTASIS_TEST_RUNTIME"); s != "" {
+	if s := os.Getenv("ORBIS_TEST_RUNTIME"); s != "" {
 		return s
 	}
 	return filepath.Join(os.Getenv("XDG_RUNTIME_DIR"), "podman", "podman.sock")
 }
 
 func cli() string {
-	if c := os.Getenv("ANASTASIS_TEST_CLI"); c != "" {
+	if c := os.Getenv("ORBIS_TEST_CLI"); c != "" {
 		return c
 	}
 	return "podman"
@@ -70,7 +70,7 @@ type harness struct {
 	lb     *lb.LB
 	cancel context.CancelFunc
 	done   chan struct{}
-	// One Compose file path for every version: anastasis refuses a project name
+	// One Compose file path for every version: orbis refuses a project name
 	// registered from a different file.
 	compose string
 }
@@ -272,7 +272,7 @@ func TestEndToEnd(t *testing.T) {
 	allOK(t, 10)
 }
 
-const cliCompose = `name: anastasiscli
+const cliCompose = `name: orbiscli
 services:
   web:
     image: docker.io/library/nginx:1.27-alpine
@@ -282,17 +282,17 @@ services:
       retries: 2
     deploy:
       replicas: 2
-    x-anastasis:
+    x-orbis:
       expose: "18081:80"
 `
 
 func TestCLI(t *testing.T) {
 	dir := t.TempDir()
-	bin := filepath.Join(dir, "anastasis")
-	if out, err := exec.Command("go", "build", "-o", bin, "../cmd/anastasis").CombinedOutput(); err != nil {
+	bin := filepath.Join(dir, "orbis")
+	if out, err := exec.Command("go", "build", "-o", bin, "../cmd/orbis").CombinedOutput(); err != nil {
 		t.Fatalf("build: %v\n%s", err, out)
 	}
-	sock := filepath.Join(dir, "anastasis.sock")
+	sock := filepath.Join(dir, "orbis.sock")
 	serve := exec.Command(bin, "-socket", sock, "serve", "-state", filepath.Join(dir, "state.json"), "-runtime", runtimeSocket())
 	serve.Stderr = os.Stderr
 	if err := serve.Start(); err != nil {
@@ -308,11 +308,11 @@ func TestCLI(t *testing.T) {
 		}
 		time.Sleep(100 * time.Millisecond)
 	}
-	anastasis := func(args ...string) string {
+	orbis := func(args ...string) string {
 		t.Helper()
 		out, err := exec.Command(bin, append([]string{"-socket", sock}, args...)...).CombinedOutput()
 		if err != nil {
-			t.Fatalf("anastasis %v: %v\n%s", args, err, out)
+			t.Fatalf("orbis %v: %v\n%s", args, err, out)
 		}
 		return string(out)
 	}
@@ -320,19 +320,19 @@ func TestCLI(t *testing.T) {
 	if err := os.WriteFile(compose, []byte(cliCompose), 0o600); err != nil {
 		t.Fatal(err)
 	}
-	if out := anastasis("up", "-f", compose); !strings.Contains(out, "2/2") {
+	if out := orbis("up", "-f", compose); !strings.Contains(out, "2/2") {
 		t.Fatalf("up output:\n%s", out)
 	}
-	anastasis("scale", "anastasiscli", "web=1")
+	orbis("scale", "orbiscli", "web=1")
 	deadline := time.Now().Add(time.Minute)
-	for !strings.Contains(anastasis("status", "anastasiscli"), "1/1") {
+	for !strings.Contains(orbis("status", "orbiscli"), "1/1") {
 		if time.Now().After(deadline) {
-			t.Fatalf("scale never reached 1/1:\n%s", anastasis("status", "anastasiscli"))
+			t.Fatalf("scale never reached 1/1:\n%s", orbis("status", "orbiscli"))
 		}
 		time.Sleep(500 * time.Millisecond)
 	}
-	anastasis("down", "anastasiscli", "--volumes")
-	if out := anastasis("status"); strings.Contains(out, "anastasiscli") {
+	orbis("down", "orbiscli", "--volumes")
+	if out := orbis("status"); strings.Contains(out, "orbiscli") {
 		t.Fatalf("project still listed after down:\n%s", out)
 	}
 }

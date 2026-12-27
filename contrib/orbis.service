@@ -1,14 +1,14 @@
 [Unit]
-Description=anastasis container orchestrator
+Description=orbis container orchestrator
 Requires=podman.socket
 After=podman.socket
 
 [Service]
-ExecStart=%h/.local/bin/anastasis serve
+ExecStart=%h/.local/bin/orbis serve
 Restart=always
 RestartSec=1
 # A user unit: it runs as you, so User= does not apply. No ProtectHome or
-# ProtectSystem: anastasis reads compose files and creates bind-mount
+# ProtectSystem: orbis reads compose files and creates bind-mount
 # sources wherever a project keeps them.
 NoNewPrivileges=yes
 RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6

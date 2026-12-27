@@ -90,9 +90,9 @@ func TestReferenceListsEveryKey(t *testing.T) {
 }
 
 func TestGuideUnitMatchesContrib(t *testing.T) {
-	unit := read(t, "../../contrib/anastasis.service")
+	unit := read(t, "../../contrib/orbis.service")
 	if !strings.Contains(read(t, filepath.Join(docs, "guide.html")), unit) {
-		t.Error("the unit in docs/guide.html differs from contrib/anastasis.service")
+		t.Error("the unit in docs/guide.html differs from contrib/orbis.service")
 	}
 }
 
@@ -102,7 +102,7 @@ var (
 )
 
 // TestLinksResolve checks every local href and src: the file exists in
-// docs/, and a #fragment names an id in it. 404.html uses /anastasis/ paths,
+// docs/, and a #fragment names an id in it. 404.html uses /orbis/ paths,
 // because Pages serves it at any depth.
 func TestLinksResolve(t *testing.T) {
 	pages, err := filepath.Glob(filepath.Join(docs, "*.html"))
@@ -123,7 +123,7 @@ func TestLinksResolve(t *testing.T) {
 			if strings.HasPrefix(link, "https://") {
 				continue
 			}
-			target, frag, _ := strings.Cut(strings.TrimPrefix(link, "/anastasis/"), "#")
+			target, frag, _ := strings.Cut(strings.TrimPrefix(link, "/orbis/"), "#")
 			switch target {
 			case "":
 				target = page

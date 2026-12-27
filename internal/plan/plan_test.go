@@ -5,7 +5,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/rationislabs/anastasis/internal/model"
+	"github.com/rationislabs/orbis/internal/model"
 )
 
 var now = time.Date(2026, 10, 8, 12, 0, 0, 0, time.UTC)
@@ -86,9 +86,9 @@ func TestPlan(t *testing.T) {
 			Output{Actions: acts(drain("o1")), Rollout: Rollout{LastStep: now.Add(-time.Second)}}},
 		{"stop-first replaces one at a time", Input{Desired: 3, Update: model.UpdateConfig{Parallelism: 1, Monitor: 30 * time.Second, Order: "stop-first", FailureAction: "pause"}, Replicas: threeOld},
 			Output{Actions: acts(drain("o1"), create(1)), Rollout: Rollout{LastStep: now}}},
-		{"death before anastasis started is no crash (host shutdown)", Input{Desired: 1, Since: now.Add(-time.Second), Replicas: one(crashNew)},
+		{"death before orbis started is no crash (host shutdown)", Input{Desired: 1, Since: now.Add(-time.Second), Replicas: one(crashNew)},
 			Output{Actions: acts(remove("n1"), create(1))}},
-		{"death before anastasis started fails no rollout", Input{Desired: 3, Since: now.Add(-time.Second), Replicas: with(one(crashNew), threeOld)},
+		{"death before orbis started fails no rollout", Input{Desired: 3, Since: now.Add(-time.Second), Replicas: with(one(crashNew), threeOld)},
 			Output{Actions: acts(remove("n1"), create(1)), Rollout: Rollout{LastStep: now}}},
 		{"failed rollout pauses", Input{Desired: 3, Replicas: with(one(crashNew), threeOld)},
 			Output{Actions: acts(remove("n1")), Backoff: firstBack, Rollout: Rollout{Paused: true, Reason: "new replicas failed during rollout"}}},

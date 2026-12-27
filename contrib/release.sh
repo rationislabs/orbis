@@ -8,13 +8,13 @@ version=${1:?usage: release.sh VERSION (no leading v)}
 cd "$(dirname "$0")/.."
 rm -rf dist && mkdir dist
 for arch in amd64 arm64; do
-  name=anastasis-$version-linux-$arch
+  name=orbis-$version-linux-$arch
   mkdir "dist/$name"
   CGO_ENABLED=0 GOOS=linux GOARCH=$arch go build -trimpath \
-    -ldflags "-s -w -X main.version=$version" -o "dist/$name/anastasis" ./cmd/anastasis
+    -ldflags "-s -w -X main.version=$version" -o "dist/$name/orbis" ./cmd/orbis
   mkdir "dist/$name/contrib"
   cp README.md LICENSE "dist/$name/"
-  cp contrib/anastasis.service "dist/$name/contrib/"
+  cp contrib/orbis.service "dist/$name/contrib/"
   tar -C dist -czf "dist/$name.tar.gz" "$name"
   rm -r "dist/$name"
 done

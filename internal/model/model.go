@@ -1,4 +1,4 @@
-// Package model holds the types every anastasis package shares.
+// Package model holds the types every orbis package shares.
 package model
 
 import (
@@ -8,14 +8,14 @@ import (
 	"time"
 )
 
-// Project is a fully resolved Compose project as anastasis runs it.
+// Project is a fully resolved Compose project as orbis runs it.
 type Project struct {
 	Name     string             `json:"name"`
 	Services map[string]Service `json:"services"`
 	Volumes  []string           `json:"volumes,omitempty"` // full names of named volumes
 }
 
-// Service is one Compose service plus the settings anastasis derives from it.
+// Service is one Compose service plus the settings orbis derives from it.
 type Service struct {
 	Project   string        `json:"project"`
 	Name      string        `json:"name"`
@@ -29,7 +29,7 @@ type Service struct {
 	Config    Config        `json:"config"`
 }
 
-// UpdateConfig is deploy.update_config with anastasis's defaults applied.
+// UpdateConfig is deploy.update_config with orbis's defaults applied.
 type UpdateConfig struct {
 	Parallelism   int           `json:"parallelism"`
 	Delay         time.Duration `json:"delay"`
@@ -38,14 +38,14 @@ type UpdateConfig struct {
 	FailureAction string        `json:"failureAction"` // "pause", "rollback" or "continue"
 }
 
-// Expose is x-anastasis.expose: the load balancer listens on HostPort and
+// Expose is x-orbis.expose: the load balancer listens on HostPort and
 // forwards to ContainerPort.
 type Expose struct {
 	HostPort      int `json:"hostPort"`
 	ContainerPort int `json:"containerPort"`
 }
 
-// Autoscale is x-anastasis.autoscale: bounds and targets for the autoscaler.
+// Autoscale is x-orbis.autoscale: bounds and targets for the autoscaler.
 // A zero Inflight or CPU target turns that signal off.
 type Autoscale struct {
 	Min      int     `json:"min"`

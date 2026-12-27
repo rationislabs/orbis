@@ -1,4 +1,4 @@
-// Package lb is anastasis's HTTP load balancer: one listener per exposed
+// Package lb is orbis's HTTP load balancer: one listener per exposed
 // service, round-robin over ready replicas, optional sticky sessions.
 package lb
 
@@ -88,7 +88,7 @@ func NewService(name string, sticky bool) *Service {
 // Sticky reports whether the service pins clients to a replica.
 func (s *Service) Sticky() bool { return s.sticky }
 
-func (s *Service) cookie() string { return "anastasis_" + s.name }
+func (s *Service) cookie() string { return "orbis_" + s.name }
 
 // SetBackends replaces the replicas that receive new requests.
 func (s *Service) SetBackends(bs []Backend) {

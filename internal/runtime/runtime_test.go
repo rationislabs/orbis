@@ -9,9 +9,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/rationislabs/anastasis/internal/config"
-	"github.com/rationislabs/anastasis/internal/model"
-	"github.com/rationislabs/anastasis/internal/podman"
+	"github.com/rationislabs/orbis/internal/config"
+	"github.com/rationislabs/orbis/internal/model"
+	"github.com/rationislabs/orbis/internal/podman"
 )
 
 func loadService(t *testing.T, yaml string) model.Service {
@@ -50,7 +50,7 @@ func TestContainerSpec(t *testing.T) {
 	}
 	wantLabels := map[string]string{"team": "home", LabelProject: "spec", LabelService: "web", LabelHash: "h1"}
 	if !reflect.DeepEqual(s.Labels, wantLabels) {
-		t.Fatalf("labels = %v (anastasis labels must win over user labels)", s.Labels)
+		t.Fatalf("labels = %v (orbis labels must win over user labels)", s.Labels)
 	}
 	if hc := s.Healthcheck; hc == nil || hc.Interval != 5*time.Second || hc.Retries != 3 || hc.Test[0] != "CMD" {
 		t.Fatalf("healthcheck = %+v", s.Healthcheck)
@@ -71,7 +71,7 @@ func TestContainerSpec(t *testing.T) {
 	if !reflect.DeepEqual(h.CapDrop, []string{"ALL"}) || !reflect.DeepEqual(s.Cmd, []string{"nginx", "-g", "daemon off;"}) {
 		t.Fatalf("capdrop %v cmd %v", h.CapDrop, s.Cmd)
 	}
-	if ep, ok := s.NetworkingConfig.EndpointsConfig["anastasis-spec"]; !ok || !reflect.DeepEqual(ep.Aliases, []string{"web"}) || h.NetworkMode != "anastasis-spec" {
+	if ep, ok := s.NetworkingConfig.EndpointsConfig["orbis-spec"]; !ok || !reflect.DeepEqual(ep.Aliases, []string{"web"}) || h.NetworkMode != "orbis-spec" {
 		t.Fatalf("network = %+v mode %q", s.NetworkingConfig, h.NetworkMode)
 	}
 }
@@ -136,7 +136,7 @@ func TestStalledHealthcheck(t *testing.T) {
 }
 
 // Podman 4.9 matches no event at all on a label filter without a value, so
-// anastasis asks for container events and keeps its own here.
+// orbis asks for container events and keeps its own here.
 func TestEventFilters(t *testing.T) {
 	if _, ok := eventFilters["label"]; ok {
 		t.Fatal("label filter in the events request: Podman 4.9 then sends no events")

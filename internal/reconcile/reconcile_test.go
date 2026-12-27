@@ -15,11 +15,11 @@ import (
 	"testing"
 	"time"
 
-	"github.com/rationislabs/anastasis/internal/lb"
-	"github.com/rationislabs/anastasis/internal/model"
-	"github.com/rationislabs/anastasis/internal/plan"
-	"github.com/rationislabs/anastasis/internal/runtime"
-	"github.com/rationislabs/anastasis/internal/state"
+	"github.com/rationislabs/orbis/internal/lb"
+	"github.com/rationislabs/orbis/internal/model"
+	"github.com/rationislabs/orbis/internal/plan"
+	"github.com/rationislabs/orbis/internal/runtime"
+	"github.com/rationislabs/orbis/internal/state"
 )
 
 func TestServiceWarnings(t *testing.T) {
@@ -271,7 +271,7 @@ func TestBackoffEndPokes(t *testing.T) {
 	}
 }
 
-// After a restart, a replica that died while anastasis was down still counts.
+// After a restart, a replica that died while orbis was down still counts.
 func TestAutoscaleInitialCountsDeadReplicas(t *testing.T) {
 	c := New(nil, nil, nil)
 	svc := model.Service{Replicas: 1, Autoscale: &model.Autoscale{Min: 1, Max: 5}}

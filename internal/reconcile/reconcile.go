@@ -1,4 +1,4 @@
-// Package reconcile runs anastasis's control loop: it keeps every registered
+// Package reconcile runs orbis's control loop: it keeps every registered
 // service's replicas, load balancer and rollouts in line with state.
 package reconcile
 
@@ -14,13 +14,13 @@ import (
 	"sync"
 	"time"
 
-	"github.com/rationislabs/anastasis/internal/autoscale"
-	"github.com/rationislabs/anastasis/internal/config"
-	"github.com/rationislabs/anastasis/internal/lb"
-	"github.com/rationislabs/anastasis/internal/model"
-	"github.com/rationislabs/anastasis/internal/plan"
-	"github.com/rationislabs/anastasis/internal/runtime"
-	"github.com/rationislabs/anastasis/internal/state"
+	"github.com/rationislabs/orbis/internal/autoscale"
+	"github.com/rationislabs/orbis/internal/config"
+	"github.com/rationislabs/orbis/internal/lb"
+	"github.com/rationislabs/orbis/internal/model"
+	"github.com/rationislabs/orbis/internal/plan"
+	"github.com/rationislabs/orbis/internal/runtime"
+	"github.com/rationislabs/orbis/internal/state"
 )
 
 const (
@@ -29,7 +29,7 @@ const (
 	slowHealthAge = 2 * time.Minute
 )
 
-// ServiceStatus is what `anastasis status` shows for one service.
+// ServiceStatus is what `orbis status` shows for one service.
 type ServiceStatus struct {
 	Project      string    `json:"project"`
 	Service      string    `json:"service"`
@@ -581,7 +581,7 @@ func countReplicas(st *ServiceStatus, reps []model.Replica, hash string, removin
 
 // autoscaled feeds the sampler and returns its desired count, the status
 // text and any warning. The first time it sees a service it starts from the
-// replica count, dead ones included (they died while anastasis was down),
+// replica count, dead ones included (they died while orbis was down),
 // falling back to deploy.replicas for a new service.
 // ponytail: mid start-first rollout this counts up to parallelism extra; the scale-down window trims them.
 func (c *Controller) autoscaled(key string, svc model.Service, m *memory, reps []model.Replica, hash string) (int, string, string) {

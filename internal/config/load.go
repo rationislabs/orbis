@@ -1,5 +1,5 @@
 // Package config loads Compose-shaped project files, JSON or YAML, into
-// anastasis's model and rejects what anastasis cannot run, so a file never
+// orbis's model and rejects what orbis cannot run, so a file never
 // silently runs differently than written.
 package config
 
@@ -18,8 +18,8 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/rationislabs/anastasis/internal/model"
-	"github.com/rationislabs/anastasis/internal/yamlite"
+	"github.com/rationislabs/orbis/internal/model"
+	"github.com/rationislabs/orbis/internal/yamlite"
 )
 
 // maxFileBytes caps a project file: a compose file is a few KB, and the parser
@@ -259,7 +259,7 @@ func project(root at, name, dir string, vars map[string]string) (*model.Project,
 		case "name", "version", "services", "volumes", "networks":
 		default:
 			if !strings.HasPrefix(k, "x-") {
-				return nil, root.key(k).errorf("is not supported by anastasis")
+				return nil, root.key(k).errorf("is not supported by orbis")
 			}
 		}
 	}
@@ -319,7 +319,7 @@ func volumes(a at, project string) (map[string]string, []string, error) {
 			return nil, nil, err
 		}
 		if driver != "" && driver != "local" {
-			return nil, nil, v.key("driver").errorf("%s is not supported; anastasis uses the runtime's local volumes", driver)
+			return nil, nil, v.key("driver").errorf("%s is not supported; orbis uses the runtime's local volumes", driver)
 		}
 		ext, err := v.key("external").boolean()
 		if err != nil {

@@ -10,7 +10,7 @@ import (
 
 // Config is what a service's containers are created from. The JSON names
 // match the Compose keys, which is also how state files written before
-// anastasis had its own loader stored them, so those files still load.
+// orbis had its own loader stored them, so those files still load.
 type Config struct {
 	Image       string            `json:"image,omitempty"`
 	Command     []string          `json:"command"`    // nil: the image's CMD; empty: none

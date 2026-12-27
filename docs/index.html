@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Anastasis: container orchestration on rootless Podman</title>
-<meta name="description" content="Anastasis keeps your services running on rootless Podman: replicas, self-healing, rolling updates and autoscaling, in one binary with one JSON project file.">
+<title>Orbis: container orchestration on rootless Podman</title>
+<meta name="description" content="Orbis keeps your services running on rootless Podman: replicas, self-healing, rolling updates and autoscaling, in one binary with one JSON project file.">
 <link rel="stylesheet" href="style.css">
 <link rel="icon" href="logo.svg" type="image/svg+xml">
 </head>
@@ -12,26 +12,26 @@
 <a class="skip" href="#main">Skip to content</a>
 <header class="bar">
   <nav aria-label="Site">
-    <a class="home" href="./" aria-current="page"><img src="logo.svg" alt="Anastasis home" width="132" height="32"></a>
+    <a class="home" href="./" aria-current="page"><img src="logo.svg" alt="Orbis home" width="132" height="32"></a>
     <a href="guide.html">Guide</a>
     <a href="reference.html">Reference</a>
-    <a href="https://github.com/rationislabs/anastasis">GitHub</a>
+    <a href="https://github.com/rationislabs/orbis">GitHub</a>
   </nav>
 </header>
 
 <main id="main">
 <h1>Container orchestration on rootless&nbsp;Podman</h1>
-<p class="lede">Anastasis keeps your services running at the size you asked for. It replaces replicas
+<p class="lede">Orbis keeps your services running at the size you asked for. It replaces replicas
 that die, balances traffic across them, rolls out updates without downtime and scales on load.
 One binary, one JSON project file, no root daemon, no cluster.</p>
-<p class="note">The name is Greek: <span lang="grc">ἀνάστασις</span>, resurrection. What dies comes
+<p class="note">The name is Latin: <span lang="la">orbis</span>, the world, and a circle. What dies comes
 back.</p>
 
 <figure class="status">
-<pre><span class="dim">$ anastasis status</span>
+<pre><span class="dim">$ orbis status</span>
 PROJECT  SERVICE  READY  OUTDATED  PORT  AUTO  STATE
 weather  web      <span class="cycle"><span class="s1" aria-hidden="true">3/3</span><span class="s2 bad" aria-hidden="true">2/3</span><span class="s3">3/3</span></span>    0         8000  -     <span class="cycle"><span class="s1 ok" aria-hidden="true">ok</span><span class="s2 bad" aria-hidden="true">starting</span><span class="s3 ok">ok</span></span></pre>
-<figcaption>A replica dies. Anastasis starts a new one and puts it back behind port 8000 when its
+<figcaption>A replica dies. Orbis starts a new one and puts it back behind port 8000 when its
 healthcheck passes.</figcaption>
 </figure>
 
@@ -41,7 +41,7 @@ healthcheck passes.</figcaption>
   <dd>Run several copies of a service. A built-in HTTP load balancer follows every replica as it
   comes and goes.
 <pre><code>"deploy": { "replicas": 3 },
-"x-anastasis": { "expose": "8000:8080" }</code></pre></dd>
+"x-orbis": { "expose": "8000:8080" }</code></pre></dd>
 
   <dt>Self-healing</dt>
   <dd>Exited or unhealthy replicas are replaced. A service that keeps crashing backs off, from 1
@@ -53,7 +53,7 @@ healthcheck passes.</figcaption>
   <dd>Change the file and run <code>up</code>. New replicas start before old ones stop; if they
   fail, the rollout pauses or rolls back.
 <pre><code>"image": "ghcr.io/rationislabs/weather-live-dashboard:1.5.0"
-$ anastasis up</code></pre></dd>
+$ orbis up</code></pre></dd>
 
   <dt>Autoscaling</dt>
   <dd>Scale on concurrent requests, CPU, or both. Scaling up starts within about 15 seconds;
@@ -74,15 +74,15 @@ $ anastasis up</code></pre></dd>
         "interval": "5s"
       },
       "deploy": { "replicas": 3 },
-      "x-anastasis": { "expose": "8000:8080", "sticky": true }
+      "x-orbis": { "expose": "8000:8080", "sticky": true }
     }
   }
 }</code></pre>
 <p>Save it as <code>compose.json</code>, then:</p>
-<pre class="term"><code>anastasis up                 <span class="dim"># waits until every replica is ready</span>
-anastasis status
+<pre class="term"><code>orbis up                 <span class="dim"># waits until every replica is ready</span>
+orbis status
 curl http://localhost:8000/</code></pre>
-<p>The <a href="guide.html#install">guide</a> covers installing Anastasis and Podman first. Existing
+<p>The <a href="guide.html#install">guide</a> covers installing Orbis and Podman first. Existing
 <code>compose.yaml</code> files load too, as long as they use the
 <a href="reference.html#service">supported keys</a>.</p>
 
@@ -90,7 +90,7 @@ curl http://localhost:8000/</code></pre>
 <ul class="not">
   <li><strong>Not Kubernetes.</strong> No cluster, no control plane, no API objects. One machine,
   one process under your user.</li>
-  <li><strong>Not multi-host.</strong> Anastasis runs the services of one machine.</li>
+  <li><strong>Not multi-host.</strong> Orbis runs the services of one machine.</li>
   <li><strong>Not for every engine.</strong> It runs on rootless Podman 4 or newer, over Podman's
   API socket.</li>
   <li><strong>Not a general proxy.</strong> The load balancer speaks HTTP, round-robin over ready
@@ -101,8 +101,8 @@ curl http://localhost:8000/</code></pre>
 </main>
 
 <footer>
-  <p>Anastasis is open source under the Apache License 2.0.
-  <a href="https://github.com/rationislabs/anastasis">Source on GitHub</a>.</p>
+  <p>Orbis is open source under the Apache License 2.0.
+  <a href="https://github.com/rationislabs/orbis">Source on GitHub</a>.</p>
 </footer>
 </body>
 </html>

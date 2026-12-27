@@ -15,9 +15,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/rationislabs/anastasis/internal/lb"
-	"github.com/rationislabs/anastasis/internal/runtime"
-	"github.com/rationislabs/anastasis/internal/state"
+	"github.com/rationislabs/orbis/internal/lb"
+	"github.com/rationislabs/orbis/internal/runtime"
+	"github.com/rationislabs/orbis/internal/state"
 )
 
 // recEngine is a fake Podman that answers from a route table ("METHOD
@@ -150,7 +150,7 @@ func TestControllerUpScaleRestartDown(t *testing.T) {
 	if st := c.Status("t"); len(st.Services) != 0 {
 		t.Fatalf("status after down = %+v", st)
 	}
-	if eng.count("DELETE /networks/anastasis-t") != 1 {
+	if eng.count("DELETE /networks/orbis-t") != 1 {
 		t.Fatal("network not removed")
 	}
 	if err := c.Down(ctx, "t", false); err == nil || !strings.Contains(err.Error(), "not registered") {
@@ -162,8 +162,8 @@ func TestControllerUpScaleRestartDown(t *testing.T) {
 func TestDownRemovesTheProjectsReplicas(t *testing.T) {
 	rt, eng := newRecEngine(t, map[string]string{
 		"GET /containers/json": `[{"Id":"a"}]`,
-		"GET /containers/a/json": `{"Id":"a","Name":"/t-web-1","Config":{"Labels":{"anastasis.project":"t",
-			"anastasis.service":"web","anastasis.hash":"old"}},"State":{"Status":"running"}}`,
+		"GET /containers/a/json": `{"Id":"a","Name":"/t-web-1","Config":{"Labels":{"orbis.project":"t",
+			"orbis.service":"web","orbis.hash":"old"}},"State":{"Status":"running"}}`,
 	})
 	c, _, path := running(t, rt)
 	ctx := context.Background()
@@ -202,10 +202,10 @@ func TestWatchEventsPokesWhenTheStreamEnds(t *testing.T) {
 	}
 }
 
-// An event about one of anastasis's containers wakes the loop at once.
+// An event about one of orbis's containers wakes the loop at once.
 func TestWatchEventsPokesOnOurEvent(t *testing.T) {
 	rt, _ := newRecEngine(t, map[string]string{
-		"GET /events": `{"Type":"container","Action":"die","Actor":{"ID":"a","Attributes":{"anastasis.project":"t"}}}`,
+		"GET /events": `{"Type":"container","Action":"die","Actor":{"ID":"a","Attributes":{"orbis.project":"t"}}}`,
 	})
 	c := New(nil, rt, nil)
 	ctx, cancel := context.WithCancel(context.Background())

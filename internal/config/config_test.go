@@ -10,7 +10,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/rationislabs/anastasis/internal/model"
+	"github.com/rationislabs/orbis/internal/model"
 )
 
 // loadAs writes files into a fresh directory and loads the one named file.
@@ -100,7 +100,7 @@ func TestLoadHomelabStyle(t *testing.T) {
 }
 
 func TestLoadJSON(t *testing.T) {
-	p, err := loadAs(t, "compose.json", `{"name": "j", "services": {"web": {"image": "nginx", "deploy": {"replicas": 2}, "x-anastasis": {"expose": "8000:80"}}}}`, nil, nil)
+	p, err := loadAs(t, "compose.json", `{"name": "j", "services": {"web": {"image": "nginx", "deploy": {"replicas": 2}, "x-orbis": {"expose": "8000:80"}}}}`, nil, nil)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -271,7 +271,7 @@ func TestRejects(t *testing.T) {
 	tests := []struct{ name, yaml, want string }{
 		{"build", "name: t\nservices:\n  web:\n    build: .\n", "build is not supported"},
 		{"no image", "name: t\nservices:\n  web:\n    user: x\n", "image: is required"},
-		{"ports with replicas", head + "    ports: [\"80:80\"]\n    deploy: {replicas: 2}\n", "move it to x-anastasis.expose"},
+		{"ports with replicas", head + "    ports: [\"80:80\"]\n    deploy: {replicas: 2}\n", "move it to x-orbis.expose"},
 		{"ports with start-first", head + "    ports: [\"80:80\"]\n    deploy: {update_config: {order: start-first}}\n", "start-first"},
 		{"port range", head + "    ports: [\"8000-8001:80-81\"]\n", "port ranges are not supported"},
 		{"network_mode", head + "    network_mode: host\n", "network_mode"},
@@ -282,9 +282,9 @@ func TestRejects(t *testing.T) {
 		{"restart_policy none", head + "    deploy: {restart_policy: {condition: none}}\n", "deploy.restart_policy.condition"},
 		{"max_failure_ratio", head + "    deploy: {update_config: {max_failure_ratio: 0.5}}\n", "max_failure_ratio"},
 		{"bad failure_action", head + "    deploy: {update_config: {failure_action: explode}}\n", "failure_action"},
-		{"sticky without expose", head + "    x-anastasis: {sticky: true}\n", "x-anastasis.sticky needs x-anastasis.expose"},
-		{"bad expose", head + "    x-anastasis: {expose: abc}\n", "x-anastasis.expose"},
-		{"unknown x-anastasis key", head + "    x-anastasis: {replica: 2}\n", "x-anastasis"},
+		{"sticky without expose", head + "    x-orbis: {sticky: true}\n", "x-orbis.sticky needs x-orbis.expose"},
+		{"bad expose", head + "    x-orbis: {expose: abc}\n", "x-orbis.expose"},
+		{"unknown x-orbis key", head + "    x-orbis: {replica: 2}\n", "x-orbis"},
 		{"unsupported key", head + "    privileged: true\n", "privileged: is not supported"},
 		{"unsupported top-level key", "name: t\nsecrets: {}\nservices:\n  web: {image: nginx}\n", "secrets: is not supported"},
 		{"custom network", head + "    networks: [back]\nnetworks:\n  back: {}\n", "custom networks"},
@@ -295,7 +295,7 @@ func TestRejects(t *testing.T) {
 		{"tmpfs options", head + "    volumes:\n      - type: tmpfs\n        target: /t\n        tmpfs: {size: 1000}\n", "tmpfs options"},
 		{"undefined volume", head + "    volumes: [\"nope:/x\"]\n", "undefined volume nope"},
 		{"volume driver", head + "    volumes: [\"d:/x\"]\nvolumes:\n  d: {driver: nfs}\n", "driver"},
-		{"duplicate expose port", head + "    x-anastasis: {expose: \"8000:80\"}\n  api:\n    image: nginx\n    x-anastasis: {expose: \"8000:80\"}\n", "both expose host port 8000"},
+		{"duplicate expose port", head + "    x-orbis: {expose: \"8000:80\"}\n  api:\n    image: nginx\n    x-orbis: {expose: \"8000:80\"}\n", "both expose host port 8000"},
 		{"required variable", "name: t\nservices:\n  web:\n    image: \"nginx:${TAG:?set TAG}\"\n", "set TAG"},
 		{"empty file", "", "empty project file"},
 	}
@@ -327,7 +327,7 @@ services:
     deploy:
       replicas: 2
       resources: {limits: {cpus: "0.5"}}
-    x-anastasis:
+    x-orbis:
       expose: "8000:80"
       autoscale: {max: 6, inflight: 10, cpu: 70}
 `)
@@ -339,7 +339,7 @@ services:
 }
 
 func TestAutoscaleClampsReplicas(t *testing.T) {
-	p := mustLoad(t, "name: t\nservices:\n  web:\n    image: nginx\n    deploy: {replicas: 8}\n    x-anastasis:\n      expose: \"8000:80\"\n      autoscale: {min: 1, max: 4, inflight: 5}\n")
+	p := mustLoad(t, "name: t\nservices:\n  web:\n    image: nginx\n    deploy: {replicas: 8}\n    x-orbis:\n      expose: \"8000:80\"\n      autoscale: {min: 1, max: 4, inflight: 5}\n")
 	if n := p.Services["web"].Replicas; n != 4 {
 		t.Fatalf("replicas = %d, want clamped to max 4", n)
 	}
@@ -347,17 +347,17 @@ func TestAutoscaleClampsReplicas(t *testing.T) {
 
 func TestAutoscaleRejects(t *testing.T) {
 	const head = "name: t\nservices:\n  web:\n    image: nginx\n"
-	const exposed = head + "    x-anastasis:\n      expose: \"8000:80\"\n"
+	const exposed = head + "    x-orbis:\n      expose: \"8000:80\"\n"
 	tests := []struct{ name, yaml, want string }{
 		{"no max", exposed + "      autoscale: {inflight: 5}\n", "max is required"},
 		{"min zero", exposed + "      autoscale: {min: 0, max: 4, inflight: 5}\n", "min must be >= 1"},
-		{"replicas zero as default min", head + "    deploy: {replicas: 0}\n    x-anastasis:\n      expose: \"8000:80\"\n      autoscale: {max: 4, inflight: 5}\n", "min must be >= 1"},
+		{"replicas zero as default min", head + "    deploy: {replicas: 0}\n    x-orbis:\n      expose: \"8000:80\"\n      autoscale: {max: 4, inflight: 5}\n", "min must be >= 1"},
 		{"min above max", exposed + "      autoscale: {min: 5, max: 2, inflight: 5}\n", "greater than max"},
 		{"no signal", exposed + "      autoscale: {max: 4}\n", "set inflight, cpu or both"},
 		{"negative target", exposed + "      autoscale: {max: 4, inflight: -1}\n", "must be positive"},
-		{"inflight without expose", head + "    x-anastasis:\n      autoscale: {max: 4, inflight: 5}\n", "inflight needs x-anastasis.expose"},
+		{"inflight without expose", head + "    x-orbis:\n      autoscale: {max: 4, inflight: 5}\n", "inflight needs x-orbis.expose"},
 		{"cpu without limit", exposed + "      autoscale: {max: 4, cpu: 70}\n", "cpu needs deploy.resources.limits.cpus"},
-		{"ports", head + "    ports: [\"80:80\"]\n    deploy: {resources: {limits: {cpus: \"1\"}}}\n    x-anastasis:\n      autoscale: {max: 4, cpu: 70}\n", "ports:"},
+		{"ports", head + "    ports: [\"80:80\"]\n    deploy: {resources: {limits: {cpus: \"1\"}}}\n    x-orbis:\n      autoscale: {max: 4, cpu: 70}\n", "ports:"},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
@@ -403,7 +403,7 @@ func TestDotEnvExpands(t *testing.T) {
 }
 
 func TestAutoscaleParallelismZeroIsAllAtOnce(t *testing.T) {
-	p := mustLoad(t, "name: t\nservices:\n  web:\n    image: nginx\n    deploy:\n      replicas: 2\n      update_config: {parallelism: 0}\n    x-anastasis:\n      expose: \"8000:80\"\n      autoscale: {max: 6, inflight: 5}\n")
+	p := mustLoad(t, "name: t\nservices:\n  web:\n    image: nginx\n    deploy:\n      replicas: 2\n      update_config: {parallelism: 0}\n    x-orbis:\n      expose: \"8000:80\"\n      autoscale: {max: 6, inflight: 5}\n")
 	if n := p.Services["web"].Update.Parallelism; n != 6 {
 		t.Fatalf("parallelism = %d, want 6: 0 means all at once, and an autoscaled service can grow to max", n)
 	}

@@ -148,7 +148,7 @@
             },
             "image": "docker.io/library/nginx:1.27-alpine",
             "labels": {
-              "anastasis.project": "spoofed",
+              "orbis.project": "spoofed",
               "team": "home"
             },
             "networks": {

@@ -5,9 +5,9 @@ import (
 	"sync"
 	"time"
 
-	"github.com/rationislabs/anastasis/internal/lb"
-	"github.com/rationislabs/anastasis/internal/model"
-	"github.com/rationislabs/anastasis/internal/runtime"
+	"github.com/rationislabs/orbis/internal/lb"
+	"github.com/rationislabs/orbis/internal/model"
+	"github.com/rationislabs/orbis/internal/runtime"
 )
 
 const sampleEvery = 2 * time.Second
@@ -52,7 +52,7 @@ func NewSampler(rt *runtime.Runtime, w Windows) *Sampler {
 
 // Track updates what the sampler knows about one autoscaled service. On
 // the first call the desired count starts at initial (the running count,
-// so a anastasis restart never shrinks a loaded service).
+// so an orbis restart never shrinks a loaded service).
 func (s *Sampler) Track(key string, cfg model.Autoscale, lbSvc *lb.Service, ready []string, initial int, rollout, paused bool) {
 	s.mu.Lock()
 	defer s.mu.Unlock()

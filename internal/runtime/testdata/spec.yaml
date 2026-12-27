@@ -7,7 +7,7 @@ services:
       A: "1"
     labels:
       team: home
-      anastasis.project: spoofed
+      orbis.project: spoofed
     volumes:
       - data:/data
     cap_drop: [ALL]
@@ -18,7 +18,7 @@ services:
     deploy:
       resources:
         limits: { cpus: "0.5", memory: 256M }
-    x-anastasis:
+    x-orbis:
       expose: "8000:80"
 volumes:
   data:

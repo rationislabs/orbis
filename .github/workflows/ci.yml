@@ -18,7 +18,7 @@ jobs:
           cache: false # no modules, so no go.sum to key a cache on
       - run: test -z "$(gofmt -l .)"
       - run: go vet ./...
-      # Anastasis has no third-party Go modules; keep it that way.
+      # Orbis has no third-party Go modules; keep it that way.
       - run: test -z "$(go list -m all | tail -n +2)"
       - run: go test -race ./...
 

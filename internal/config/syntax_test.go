@@ -9,7 +9,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/rationislabs/anastasis/internal/model"
+	"github.com/rationislabs/orbis/internal/model"
 )
 
 func TestExpand(t *testing.T) {

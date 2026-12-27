@@ -11,7 +11,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/rationislabs/anastasis/internal/reconcile"
+	"github.com/rationislabs/orbis/internal/reconcile"
 )
 
 // A hung serve must not hang the CLI: reads time out.
@@ -108,7 +108,7 @@ func TestListenReplacesStaleSocket(t *testing.T) {
 	}
 }
 
-// One huge request must not run anastasis out of memory.
+// One huge request must not run orbis out of memory.
 func TestRequestBodyLimited(t *testing.T) {
 	h := handler(reconcile.New(nil, nil, nil))
 	body := strings.NewReader(`{"path":"/` + strings.Repeat("x", maxBody) + `"}`)

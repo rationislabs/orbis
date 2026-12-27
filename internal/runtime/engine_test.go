@@ -15,7 +15,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/rationislabs/anastasis/internal/model"
+	"github.com/rationislabs/orbis/internal/model"
 )
 
 // fakeEngine is a Podman API on a unix socket that answers from a route
@@ -160,7 +160,7 @@ func TestEnsureNetworkCreatesOnlyAMissingNetwork(t *testing.T) {
 	if err := rt.EnsureNetwork(context.Background(), "p"); err != nil || f.called("POST /networks/create") {
 		t.Fatalf("an existing network was created again: %v %v", err, f.calls)
 	}
-	rt, f = newEngine(t, map[string]reply{"GET /networks/anastasis-p": gone})
+	rt, f = newEngine(t, map[string]reply{"GET /networks/orbis-p": gone})
 	if err := rt.EnsureNetwork(context.Background(), "p"); err != nil || !f.called("POST /networks/create") {
 		t.Fatalf("a missing network was not created: %v %v", err, f.calls)
 	}
@@ -168,8 +168,8 @@ func TestEnsureNetworkCreatesOnlyAMissingNetwork(t *testing.T) {
 
 func TestRemovingAMissingNetworkOrVolumeIsNotAnError(t *testing.T) {
 	rt, _ := newEngine(t, map[string]reply{
-		"DELETE /networks/anastasis-p": gone,
-		"DELETE /volumes/data":         gone,
+		"DELETE /networks/orbis-p": gone,
+		"DELETE /volumes/data":     gone,
 	})
 	if err := rt.RemoveNetwork(context.Background(), "p"); err != nil {
 		t.Fatal(err)
@@ -215,7 +215,7 @@ func TestListSkipsAContainerRemovedSinceTheListCall(t *testing.T) {
 		"GET /containers/json":   {http.StatusOK, `[{"Id":"a"},{"Id":"b"}]`},
 		"GET /containers/a/json": gone,
 		"GET /containers/b/json": {http.StatusOK, `{"Id":"b","Name":"/p-web-1234",
-			"Config":{"Labels":{"anastasis.project":"p","anastasis.service":"web","anastasis.hash":"h"}},
+			"Config":{"Labels":{"orbis.project":"p","orbis.service":"web","orbis.hash":"h"}},
 			"State":{"Status":"running","StartedAt":"2026-12-03T10:00:00Z"},
 			"NetworkSettings":{"Ports":{"80/tcp":[{"HostIp":"127.0.0.1","HostPort":"40001"}]}}}`},
 	})
@@ -245,7 +245,7 @@ func TestListFailsWhenTheEngineDoes(t *testing.T) {
 
 func TestEventsStreamsUntilTheEngineCloses(t *testing.T) {
 	rt, _ := newEngine(t, map[string]reply{
-		"GET /events": {http.StatusOK, `{"Type":"container","Action":"start","Actor":{"ID":"a","Attributes":{"anastasis.project":"p"}}}`},
+		"GET /events": {http.StatusOK, `{"Type":"container","Action":"start","Actor":{"ID":"a","Attributes":{"orbis.project":"p"}}}`},
 	})
 	msgs, errs := rt.Events(context.Background())
 	select {

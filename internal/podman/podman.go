@@ -1,7 +1,7 @@
 // Package podman is a client for the Docker-compatible REST API that Podman
 // serves on its socket (Docker serves the same API, which is how tests run
 // on machines without Podman). It uses only the standard library and
-// covers only the calls anastasis makes.
+// covers only the calls orbis makes.
 package podman
 
 import (
@@ -201,7 +201,7 @@ func (c *Client) ListContainers(ctx context.Context, label string) ([]string, er
 	return ids, nil
 }
 
-// Container is the part of an inspect answer anastasis reads.
+// Container is the part of an inspect answer orbis reads.
 type Container struct {
 	ID     string `json:"Id"`
 	Name   string
@@ -453,7 +453,7 @@ func (c *Client) RemoveVolume(ctx context.Context, name string) error {
 	return c.call(ctx, http.MethodDelete, "/volumes/"+url.PathEscape(name), nil, nil, nil)
 }
 
-// Event is one engine event; anastasis only needs to know one happened.
+// Event is one engine event; orbis only needs to know one happened.
 type Event struct {
 	Type         string
 	Action       string

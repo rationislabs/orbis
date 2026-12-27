@@ -20,7 +20,7 @@ import (
 	"syscall"
 	"time"
 
-	"github.com/rationislabs/anastasis/internal/reconcile"
+	"github.com/rationislabs/orbis/internal/reconcile"
 )
 
 type upRequest struct {
@@ -60,7 +60,7 @@ func Listen(socket string) (net.Listener, error) {
 	// this check; lock the socket path too if that ever happens.
 	if conn, err := net.Dial("unix", socket); err == nil {
 		conn.Close()
-		return nil, fmt.Errorf("another anastasis serve already answers on %s; stop it or pass -socket", socket)
+		return nil, fmt.Errorf("another orbis serve already answers on %s; stop it or pass -socket", socket)
 	}
 	if err := os.Remove(socket); err != nil && !errors.Is(err, fs.ErrNotExist) {
 		return nil, err
@@ -146,7 +146,7 @@ func reply(w http.ResponseWriter, v any, err error) {
 	json.NewEncoder(w).Encode(v)
 }
 
-// Client talks to a running anastasis serve.
+// Client talks to a running orbis serve.
 type Client struct {
 	hc   *http.Client
 	base string
@@ -154,7 +154,7 @@ type Client struct {
 
 // NewClient returns a client for the unix socket at path.
 func NewClient(socket string) *Client {
-	return &Client{base: "http://anastasis", hc: &http.Client{Transport: &http.Transport{
+	return &Client{base: "http://orbis", hc: &http.Client{Transport: &http.Transport{
 		DialContext: func(ctx context.Context, _, _ string) (net.Conn, error) {
 			var d net.Dialer
 			return d.DialContext(ctx, "unix", socket)
@@ -211,7 +211,7 @@ func (c *Client) call(method, path string, in, out any) error {
 	}
 	resp, err := c.hc.Do(req)
 	if err != nil {
-		return fmt.Errorf("cannot reach anastasis serve (is it running?): %w", err)
+		return fmt.Errorf("cannot reach orbis serve (is it running?): %w", err)
 	}
 	defer resp.Body.Close()
 	if resp.StatusCode != http.StatusOK {
@@ -233,5 +233,5 @@ func errorFrom(resp *http.Response) error {
 	if s := strings.TrimSpace(string(b)); s != "" {
 		return errors.New(s)
 	}
-	return fmt.Errorf("anastasis serve answered %s", resp.Status)
+	return fmt.Errorf("orbis serve answered %s", resp.Status)
 }

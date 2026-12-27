@@ -12,7 +12,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/rationislabs/anastasis/internal/api"
+	"github.com/rationislabs/orbis/internal/api"
 )
 
 // fakePodman answers every engine call with an empty success: no containers

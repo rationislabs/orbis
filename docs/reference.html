@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Reference: Anastasis</title>
-<meta name="description" content="Every compose.json key Anastasis accepts or refuses, the x-anastasis keys, and every command and flag.">
+<title>Reference: Orbis</title>
+<meta name="description" content="Every compose.json key Orbis accepts or refuses, the x-orbis keys, and every command and flag.">
 <link rel="stylesheet" href="style.css">
 <link rel="icon" href="logo.svg" type="image/svg+xml">
 </head>
@@ -12,16 +12,16 @@
 <a class="skip" href="#main">Skip to content</a>
 <header class="bar">
   <nav aria-label="Site">
-    <a class="home" href="./"><img src="logo.svg" alt="Anastasis home" width="132" height="32"></a>
+    <a class="home" href="./"><img src="logo.svg" alt="Orbis home" width="132" height="32"></a>
     <a href="guide.html">Guide</a>
     <a href="reference.html" aria-current="page">Reference</a>
-    <a href="https://github.com/rationislabs/anastasis">GitHub</a>
+    <a href="https://github.com/rationislabs/orbis">GitHub</a>
   </nav>
 </header>
 
 <main id="main">
 <h1>Reference</h1>
-<p class="lede">The project file keys Anastasis understands, the ones it refuses, and its
+<p class="lede">The project file keys Orbis understands, the ones it refuses, and its
 commands.</p>
 <nav aria-label="On this page">
 <ul class="toc">
@@ -31,7 +31,7 @@ commands.</p>
   <li><a href="#ports">ports</a></li>
   <li><a href="#volumes">volumes</a></li>
   <li><a href="#deploy">deploy</a></li>
-  <li><a href="#x-anastasis">x-anastasis</a></li>
+  <li><a href="#x-orbis">x-orbis</a></li>
   <li><a href="#refused">Refused keys</a></li>
   <li><a href="#cli">Commands</a></li>
 </ul>
@@ -39,7 +39,7 @@ commands.</p>
 <p>A project file is JSON (<code>compose.json</code>) or YAML (<code>compose.yaml</code>) in the shape
 of the <a href="https://compose-spec.io">Compose specification</a>. Strings may use
 <code>${VAR}</code> and the other Compose variable forms. A key that is not listed here is an error:
-Anastasis never runs a file differently than it is written. Durations are Compose durations such as
+Orbis never runs a file differently than it is written. Durations are Compose durations such as
 <code>5s</code> or <code>1m30s</code>.</p>
 
 <h2 id="project">Top level</h2>
@@ -99,14 +99,14 @@ order; <code>environment</code> wins.</td></tr>
 <tr><td><code>ports</code></td><td>Publishes ports directly; see <a href="#ports">ports</a>. Only for a
 single replica.</td></tr>
 <tr><td><code>networks</code></td><td>Only <code>default</code>.</td></tr>
-<tr><td><code>depends_on</code></td><td>Accepted and ignored: Anastasis retries until dependencies
+<tr><td><code>depends_on</code></td><td>Accepted and ignored: Orbis retries until dependencies
 are up. The names must still be services of the project.</td></tr>
-<tr><td><code>restart</code></td><td>Accepted; Anastasis keeps every service running.
+<tr><td><code>restart</code></td><td>Accepted; Orbis keeps every service running.
 <code>"no"</code> and <code>on-failure</code> are refused.</td></tr>
-<tr><td><code>container_name</code></td><td>Accepted and ignored: Anastasis names replicas
+<tr><td><code>container_name</code></td><td>Accepted and ignored: Orbis names replicas
 itself.</td></tr>
 <tr><td><code>name</code></td><td>Accepted and ignored.</td></tr>
-<tr><td><code>x-anastasis</code></td><td>See <a href="#x-anastasis">x-anastasis</a>.</td></tr>
+<tr><td><code>x-orbis</code></td><td>See <a href="#x-orbis">x-orbis</a>.</td></tr>
 </tbody>
 </table></div>
 
@@ -131,7 +131,7 @@ when it starts.</p>
 <h2 id="ports">ports</h2>
 <p>Short form <code>[[host_ip:]published:]target[/protocol]</code>, such as <code>"8080:80"</code>, or
 the long form below. A service with <code>ports</code> runs one replica and updates with
-<code>stop-first</code>; to scale, use <a href="#x-anastasis"><code>expose</code></a>. Port ranges are
+<code>stop-first</code>; to scale, use <a href="#x-orbis"><code>expose</code></a>. Port ranges are
 refused.</p>
 <div class="scroll"><table>
 <thead><tr><th scope="col">Key</th><th scope="col">Meaning</th></tr></thead>
@@ -205,7 +205,7 @@ once.</td></tr>
 </tbody>
 </table></div>
 
-<h2 id="x-anastasis">x-anastasis</h2>
+<h2 id="x-orbis">x-orbis</h2>
 <p>A service-level block for what Compose has no keys for.</p>
 <div class="scroll"><table>
 <thead><tr><th scope="col">Key</th><th scope="col">Meaning</th></tr></thead>
@@ -236,11 +236,11 @@ zero is not supported.</td></tr>
 <code>ports</code> cannot autoscale.</p>
 
 <h2 id="refused">Refused keys</h2>
-<p>Anastasis stops with an error on these instead of running something you did not write.</p>
+<p>Orbis stops with an error on these instead of running something you did not write.</p>
 <div class="scroll"><table>
 <thead><tr><th scope="col">Key</th><th scope="col">Why, and what to do instead</th></tr></thead>
 <tbody>
-<tr><td><code>build</code></td><td>Anastasis does not build images. Push an image and set
+<tr><td><code>build</code></td><td>Orbis does not build images. Push an image and set
 <code>image</code>.</td></tr>
 <tr><td><code>network_mode</code>, custom <code>networks</code></td><td>Every project gets one network;
 services reach each other by name.</td></tr>
@@ -257,7 +257,7 @@ supported.</td></tr>
 <tr><td><code>nocopy</code>, <code>subpath</code></td><td>Volume options are not supported.</td></tr>
 <tr><td><code>tmpfs</code> options</td><td>Use a plain <code>type: tmpfs</code> mount.</td></tr>
 <tr><td>Port ranges</td><td>Publish each port on its own.</td></tr>
-<tr><td>Volume drivers other than <code>local</code></td><td>Anastasis uses Podman's local
+<tr><td>Volume drivers other than <code>local</code></td><td>Orbis uses Podman's local
 volumes.</td></tr>
 </tbody>
 </table></div>
@@ -266,20 +266,20 @@ volumes.</td></tr>
 <div class="scroll"><table>
 <thead><tr><th scope="col">Command</th><th scope="col">What it does</th></tr></thead>
 <tbody>
-<tr><td><code>anastasis serve</code></td><td>Runs Anastasis: the loop that keeps services at their
+<tr><td><code>orbis serve</code></td><td>Runs Orbis: the loop that keeps services at their
 size, and the API socket the other commands talk to. Usually started by the systemd user
 unit.</td></tr>
-<tr><td><code>anastasis up</code></td><td>Registers or updates the project and waits, up to 5
+<tr><td><code>orbis up</code></td><td>Registers or updates the project and waits, up to 5
 minutes, until it converges.</td></tr>
-<tr><td><code>anastasis down <var>project</var></code></td><td>Removes the project's containers and
+<tr><td><code>orbis down <var>project</var></code></td><td>Removes the project's containers and
 network.</td></tr>
-<tr><td><code>anastasis scale <var>project</var> <var>service</var>=<var>n</var> …</code></td><td>Sets
+<tr><td><code>orbis scale <var>project</var> <var>service</var>=<var>n</var> …</code></td><td>Sets
 replica counts until the next <code>up</code>. Refuses autoscaled services.</td></tr>
-<tr><td><code>anastasis status [<var>project</var>]</code></td><td>Shows every service, or one
+<tr><td><code>orbis status [<var>project</var>]</code></td><td>Shows every service, or one
 project's.</td></tr>
-<tr><td><code>anastasis rollout restart <var>project</var> <var>service</var></code></td><td>Rolls every
+<tr><td><code>orbis rollout restart <var>project</var> <var>service</var></code></td><td>Rolls every
 replica and pulls the image again.</td></tr>
-<tr><td><code>anastasis version</code></td><td>Prints the version.</td></tr>
+<tr><td><code>orbis version</code></td><td>Prints the version.</td></tr>
 </tbody>
 </table></div>
 
@@ -288,7 +288,7 @@ replica and pulls the image again.</td></tr>
 <thead><tr><th scope="col">Flag</th><th scope="col">Command</th><th scope="col">Meaning</th></tr></thead>
 <tbody>
 <tr><td><code>-socket <var>path</var></code></td><td>all, before the command</td><td>API socket.
-Default <code>$XDG_RUNTIME_DIR/anastasis.sock</code>.</td></tr>
+Default <code>$XDG_RUNTIME_DIR/orbis.sock</code>.</td></tr>
 <tr><td><code>-f <var>file</var></code></td><td><code>up</code></td><td>Project file. Default
 <code>compose.json</code>, else <code>compose.yaml</code>, else <code>compose.yml</code>.</td></tr>
 <tr><td><code>-d</code></td><td><code>up</code></td><td>Return at once and print the project
@@ -296,7 +296,7 @@ name.</td></tr>
 <tr><td><code>--volumes</code></td><td><code>down</code></td><td>Also remove the project's named
 volumes, never external ones.</td></tr>
 <tr><td><code>-state <var>path</var></code></td><td><code>serve</code></td><td>State file. Default
-<code>~/.local/share/anastasis/state.json</code>.</td></tr>
+<code>~/.local/share/orbis/state.json</code>.</td></tr>
 <tr><td><code>-runtime <var>path</var></code></td><td><code>serve</code></td><td>Podman API socket.
 Default <code>$XDG_RUNTIME_DIR/podman/podman.sock</code>.</td></tr>
 </tbody>
@@ -304,8 +304,8 @@ Default <code>$XDG_RUNTIME_DIR/podman/podman.sock</code>.</td></tr>
 </main>
 
 <footer>
-  <p>Anastasis is open source under the Apache License 2.0.
-  <a href="https://github.com/rationislabs/anastasis">Source on GitHub</a>.</p>
+  <p>Orbis is open source under the Apache License 2.0.
+  <a href="https://github.com/rationislabs/orbis">Source on GitHub</a>.</p>
 </footer>
 </body>
 </html>

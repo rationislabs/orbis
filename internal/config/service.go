@@ -10,18 +10,18 @@ import (
 	"strings"
 	"time"
 
-	"github.com/rationislabs/anastasis/internal/model"
+	"github.com/rationislabs/orbis/internal/model"
 )
 
-// serviceKeys are the service keys anastasis understands. Anything else is
+// serviceKeys are the service keys orbis understands. Anything else is
 // rejected. depends_on and restart are accepted and ignored (depends_on
-// must still name services of the project): anastasis retries until
+// must still name services of the project): orbis retries until
 // dependencies are up and owns restarts itself.
-// container_name is ignored because anastasis names every replica itself.
+// container_name is ignored because orbis names every replica itself.
 var serviceKeys = []string{
 	"name", "image", "command", "entrypoint", "environment", "env_file", "volumes", "healthcheck",
 	"labels", "user", "working_dir", "stop_signal", "stop_grace_period", "cap_add", "cap_drop",
-	"read_only", "deploy", "ports", "networks", "depends_on", "restart", "container_name", "x-anastasis",
+	"read_only", "deploy", "ports", "networks", "depends_on", "restart", "container_name", "x-orbis",
 }
 
 func toService(project, name string, a at, dir string, vars, vols map[string]string) (model.Service, error) {
@@ -33,7 +33,7 @@ func toService(project, name string, a at, dir string, vars, vols map[string]str
 	case a.has("build"):
 		return fail(errors.New("build is not supported; push an image and set image"))
 	case a.has("network_mode"):
-		return fail(errors.New("network_mode: is not supported; anastasis puts every service on one network per project"))
+		return fail(errors.New("network_mode: is not supported; orbis puts every service on one network per project"))
 	}
 	if err := a.only(serviceKeys...); err != nil {
 		return fail(err)
@@ -46,7 +46,7 @@ func toService(project, name string, a at, dir string, vars, vols map[string]str
 		return fail(err)
 	}
 	if r == "no" || strings.HasPrefix(r, "on-failure") {
-		return fail(fmt.Errorf("restart: %s is not supported; anastasis keeps every service running (run one-shot jobs with podman run)", r))
+		return fail(fmt.Errorf("restart: %s is not supported; orbis keeps every service running (run one-shot jobs with podman run)", r))
 	}
 	c, err := containerConfig(a, dir, vars, vols)
 	if err != nil {
@@ -63,7 +63,7 @@ func toService(project, name string, a at, dir string, vars, vols map[string]str
 	if err := deploy(a.key("deploy"), &svc); err != nil {
 		return fail(err)
 	}
-	if err := extension(a.key("x-anastasis"), &svc); err != nil {
+	if err := extension(a.key("x-orbis"), &svc); err != nil {
 		return fail(err)
 	}
 	if svc.Update.Parallelism < 1 {
@@ -117,7 +117,7 @@ func checkNetworks(a at) error {
 	}
 	for _, n := range names {
 		if n != "default" {
-			return errors.New("custom networks are not supported; anastasis puts every service on one network per project")
+			return errors.New("custom networks are not supported; orbis puts every service on one network per project")
 		}
 	}
 	return nil
@@ -467,7 +467,7 @@ func longVolume(a at, dir string) (model.Volume, error) {
 }
 
 // limits reads deploy.resources. Reservations are accepted and ignored:
-// they only guide schedulers, and anastasis sizes replicas by their limits.
+// they only guide schedulers, and orbis sizes replicas by their limits.
 func limits(a at) (*model.Deploy, error) {
 	if a.v == nil {
 		return nil, nil
@@ -526,7 +526,7 @@ func deploy(a at, svc *model.Service) error {
 			return err
 		}
 		if cond == "none" || cond == "on-failure" {
-			return fmt.Errorf("deploy.restart_policy.condition: %s is not supported; anastasis keeps every service running", cond)
+			return fmt.Errorf("deploy.restart_policy.condition: %s is not supported; orbis keeps every service running", cond)
 		}
 		if svc.Replicas, err = a.key("replicas").integer(1); err != nil {
 			return err
@@ -541,7 +541,7 @@ func deploy(a at, svc *model.Service) error {
 		return errors.New("deploy.replicas must be >= 0")
 	}
 	if hasPorts && svc.Replicas > 1 {
-		return errors.New("ports: cannot be used with replicas > 1; move it to x-anastasis.expose")
+		return errors.New("ports: cannot be used with replicas > 1; move it to x-orbis.expose")
 	}
 	svc.Update = u
 	return nil
@@ -582,7 +582,7 @@ func updateConfig(a at, u *model.UpdateConfig, hasPorts bool) error {
 			return errors.New("deploy.update_config.order must be start-first or stop-first")
 		}
 		if hasPorts && order == "start-first" {
-			return errors.New("ports: cannot be used with order start-first (the new replica cannot bind the port); use x-anastasis.expose")
+			return errors.New("ports: cannot be used with order start-first (the new replica cannot bind the port); use x-orbis.expose")
 		}
 		u.Order = order
 	}
@@ -599,7 +599,7 @@ func updateConfig(a at, u *model.UpdateConfig, hasPorts bool) error {
 	return nil
 }
 
-// extension reads the service-level x-anastasis block.
+// extension reads the service-level x-orbis block.
 func extension(a at, svc *model.Service) error {
 	if a.v == nil {
 		return nil
@@ -614,7 +614,7 @@ func extension(a at, svc *model.Service) error {
 	if exp != "" {
 		e, err := parseExpose(exp)
 		if err != nil {
-			return fmt.Errorf("x-anastasis.expose: %w", err)
+			return fmt.Errorf("x-orbis.expose: %w", err)
 		}
 		svc.Expose = &e
 	}
@@ -622,7 +622,7 @@ func extension(a at, svc *model.Service) error {
 		return err
 	}
 	if svc.Sticky && svc.Expose == nil {
-		return errors.New("x-anastasis.sticky needs x-anastasis.expose")
+		return errors.New("x-orbis.sticky needs x-orbis.expose")
 	}
 	if as := a.key("autoscale"); as.v != nil {
 		if err := as.only("min", "max", "inflight", "cpu"); err != nil {
@@ -630,7 +630,7 @@ func extension(a at, svc *model.Service) error {
 		}
 		auto, err := toAutoscale(as, *svc)
 		if err != nil {
-			return fmt.Errorf("x-anastasis.autoscale: %w", err)
+			return fmt.Errorf("x-orbis.autoscale: %w", err)
 		}
 		svc.Autoscale = &auto
 		svc.Replicas = min(max(svc.Replicas, auto.Min), auto.Max)
@@ -638,7 +638,7 @@ func extension(a at, svc *model.Service) error {
 	return nil
 }
 
-// toAutoscale validates x-anastasis.autoscale. min defaults to deploy.replicas.
+// toAutoscale validates x-orbis.autoscale. min defaults to deploy.replicas.
 func toAutoscale(a at, svc model.Service) (model.Autoscale, error) {
 	as := model.Autoscale{Min: svc.Replicas}
 	var err error
@@ -669,9 +669,9 @@ func toAutoscale(a at, svc model.Service) (model.Autoscale, error) {
 	case as.Inflight == 0 && as.CPU == 0:
 		return as, errors.New("set inflight, cpu or both")
 	case len(svc.Config.Ports) > 0:
-		return as, errors.New("a service with ports: runs one replica; use x-anastasis.expose to autoscale")
+		return as, errors.New("a service with ports: runs one replica; use x-orbis.expose to autoscale")
 	case as.Inflight > 0 && svc.Expose == nil:
-		return as, errors.New("inflight needs x-anastasis.expose (only the load balancer counts requests)")
+		return as, errors.New("inflight needs x-orbis.expose (only the load balancer counts requests)")
 	case as.CPU > 0 && (lim == nil || lim.Resources.Limits == nil || lim.Resources.Limits.CPUs == 0):
 		return as, errors.New("cpu needs deploy.resources.limits.cpus (a percentage of no limit means nothing)")
 	}
